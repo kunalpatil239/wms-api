@@ -35,6 +35,8 @@ if not WMS_HOSTED:
 
 _raw_cors_origins = _split_csv(os.environ.get("CORS_ALLOWED_ORIGINS", ""))
 CORS_ALLOWED_ORIGINS = [origin.rstrip("/") for origin in _raw_cors_origins if origin.rstrip("/")]
+if WMS_HOSTED and "https://wms-ui-jur2.onrender.com" not in CORS_ALLOWED_ORIGINS:
+    CORS_ALLOWED_ORIGINS.append("https://wms-ui-jur2.onrender.com")
 if not WMS_HOSTED:
     CORS_ALLOWED_ORIGIN_REGEXES = [r"^https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$"]
 
