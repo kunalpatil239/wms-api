@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Lint and format check
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Run migrations check and tests
+        env:
+          EVAL_ADMIN_USERNAME: ci_admin
+          EVAL_ADMIN_PASSWORD: ci_admin_password_123
+          EVAL_AUDITOR_USERNAME: ci_auditor
+          EVAL_AUDITOR_PASSWORD: ci_auditor_password_123
+          EVAL_TECHNICIAN_USERNAME: ci_technician
+          EVAL_TECHNICIAN_PASSWORD: ci_tech_password_123
+        run: |
+          python manage.py makemigrations --check --dry-run
+          python manage.py migrate --noinput
+          python manage.py seed_demo
+          python manage.py seed_demo
+          python manage.py test
